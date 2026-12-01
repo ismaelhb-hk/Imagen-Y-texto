@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.ui.graphics.graphicsLayer
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,6 +84,7 @@ fun AppImagenTexto() {
             altoPantalla = coordinates.size.height.toFloat()
         }
     ){
+        ImagenInteractiva()
         Button(
             onClick = {colorFondo = colorAleatorio()},
             modifier = Modifier.align(Alignment.BottomEnd)
@@ -93,15 +96,15 @@ fun AppImagenTexto() {
                 color = Color.Red,
                 fontSize = 15.sp)
         }
-        Image(
-            painter = painterResource(id = R.drawable.moto),
-            contentDescription = "Imagen de un Perro bien duro",
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxSize()
+        //Image(
+          //  painter = painterResource(id = R.drawable.moto),
+           // contentDescription = "Imagen de un Perro bien duro",
+            //modifier = Modifier
+              //  .align(Alignment.Center)
+                //.fillMaxSize()
 
 
-        )
+        //)
 
         //OffSet : clase que representa desplazamiento bidimensional
         //pointerInput Funcion de extension detecta eventos
@@ -136,6 +139,7 @@ fun AppImagenTexto() {
         )
     }
 }
+
 fun colorAleatorio(): Color{
 val rojo = kotlin.random.Random.nextFloat()
 val verde = kotlin.random.Random.nextFloat()
@@ -143,9 +147,42 @@ val azul = kotlin.random.Random.nextFloat()
 return Color(rojo,verde,azul)
 }
 
+
+
 @Preview
 @Composable
 fun Preview() {
     AppImagenTexto()
 
+
+}
+
+@Composable
+fun ImagenInteractiva(){
+    var escala by remember {mutableStateOf(1f) }
+    var posicion by remember { mutableStateOf(Offset.Zero) }
+    var rotacion by remember { mutableStateOf(0f) }
+    Box(modifier = Modifier
+        .fillMaxSize()
+        .pointerInput(Unit){detectTransformGestures { _, desplazamiento, zoom, rotacionAngulo->
+            escala *= zoom
+            posicion += desplazamiento
+            rotacion += rotacionAngulo
+        }
+        }
+        , contentAlignment = Alignment.Center)
+    {
+        Image(
+            painter = painterResource(id = R.drawable.moto),
+            contentDescription = "Imagen de un Perro bien duro",
+            modifier = Modifier
+                .graphicsLayer(
+                    scaleX = escala.coerceIn(0.5f,3f),
+                    scaleY = escala.coerceIn(0.5f,3f),
+                    translationX = posicion.x,
+                    translationY = posicion.y
+                )
+
+        )
+    }
 }
